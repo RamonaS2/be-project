@@ -1,81 +1,68 @@
-# Sobre o Projeto
+# Be Project · Diretório de funcionários
 
-Este projeto é um desafio front-end proposto pela Bemobile. Ele consiste em uma página web que exibe informações sobre funcionários, permitindo filtrar a exibição por nome, cargo ou número de telefone. As principais tecnologias utilizadas na construção deste projeto são:
+Uma tela para encontrar pessoas por nome, cargo ou telefone, feita com React e TypeScript. Em telas pequenas, expanda a linha de uma pessoa para consultar cargo, admissão e contato. A demonstração funciona sem servidor de API separado.
 
-- **React com TypeScript**: para uma experiência de desenvolvimento robusta e tipada.
-- **Vite**: para um ambiente de desenvolvimento rápido e otimizado, oferecendo uma experiência de desenvolvimento superior com um servidor de desenvolvimento rápido e build eficiente.
-- **CSS Modules**: para garantir uma estilização modular e evitar conflitos de nomes de classes.
+## Origem e créditos
 
-O site é completamente responsivo, assegurando uma visualização adequada em diversos dispositivos, desde desktops até dispositivos móveis.
+Evolução independente da solução de **Ramona Bandeira Ribeiro da Silva** para o [desafio técnico de frontend da Bemobile](https://github.com/BeMobile/desafio-front-end). Não é um produto oficial nem representa vínculo empregatício ou prestação de serviço à empresa. O logotipo, o ícone de busca e a referência visual foram preservados da [solução original](https://github.com/RamonaS2/be-project/tree/5c3767fef7719ecfb6f7332198bde793667851bb). Os direitos de marca pertencem aos respectivos titulares.
 
-## Funcionalidades
+## Capturas da aplicação
 
-- **Exibição de Informações dos Funcionários**: Mostra uma lista de funcionários com detalhes como foto, nome, cargo, data de admissão e telefone.
-- **Filtro de Pesquisa**: Permite a filtragem dos funcionários pelo nome, cargo ou número de telefone.
-- **Responsividade**: Design adaptativo que garante uma boa experiência de usuário em diferentes tamanhos de tela.
+![Diretório com oito funcionários fictícios e quatro colunas](docs/screenshots/desktop.png)
 
-## Tecnologias Utilizadas
+<details>
+<summary>Celular, pesquisa por cargo e lista sem resultados</summary>
 
-- **React**
-- **TypeScript**
-- **Vite**
+![Detalhes de Lívia Lua expandidos no celular](docs/screenshots/mobile.png)
 
-### Pré-requisitos
+![Busca por desenvolvimento com duas pessoas encontradas](docs/screenshots/pesquisa.png)
 
-- **Node.js**
-- **npm** ou **yarn**
+![Consulta sem correspondências e opção de limpar a pesquisa](docs/screenshots/vazio.png)
 
-### Instruções para Rodar o Projeto
+</details>
 
-#### Acesso aos dados da API simulada
+## Experimente
 
-Para ter acesso aos dados que alimentarão o projeto, siga os passos abaixo:
+- Digite `livia` para encontrar **Lívia Lua**, `gestao` para buscar por cargo ou `(00) 90000-0004` para localizar um contato. A busca é parcial, sem distinção de caixa ou acentos.
+- Pesquise `inexistente` e use **Limpar** para voltar à lista. O foco retorna ao campo.
+- Em telas de até 56rem, navegue com Tab e abra os detalhes com Enter ou Espaço. O botão indica o estado aberto ou fechado.
+- Os oito registros são fictícios, com DDD 00. As iniciais substituem imagens remotas. Não use esses dados para contato.
 
-1. Caso você não tenha, instale o pacote [json-server](https://github.com/typicode/json-server);
-2. Clone este repositório do GitHub em sua máquina:
+## Execução em ambiente de desenvolvimento isolado
 
-    ```sh
-    git clone https://github.com/BeMobile/desafio-front-end.git
-    ```
+Node.js 22.13+ da linha 22 e npm 10. Ambiente verificado: Node 22.24.0 e npm 10.9.9. Na raiz da cópia recuperada:
 
-3. Entre na pasta do projeto e execute o comando abaixo na linha de comando para consumir a API simulada:
+```sh
+npm ci --ignore-scripts --no-audit --no-fund
+npm run dev
+```
 
-    ```sh
-    json-server --watch db.json
-    ```
+Abra o endereço informado pelo Vite. Não é necessário `json-server`, outro repositório, chave ou `.env`. Só a obtenção inicial das dependências precisa de acesso ao registro npm. Em ambiente com cache completo use `npm ci --offline --ignore-scripts`. Mantenha o servidor de desenvolvimento restrito ao ambiente local.
 
-É necessário deixar o json-server rodando no terminal para que os dados sejam visualizados no projeto.
+## Qualidade e build
 
-Caso você tenha problemas com o json-server, tente rodá-lo com `npx json-server db.json` ou com `yarn json-server <path>/db.json`, em que `<path>` é o caminho completo até o diretório em que o arquivo db.json está localizado. Se mesmo assim não funcionar, busque ajuda na web.
+```sh
+npm test
+npm run typecheck
+npm run lint
+npm run build
+npm run preview
+```
 
-### Iniciando o Projeto
+Vitest, jsdom e Testing Library exercitam a pesquisa, a expansão, a limpeza, o foco, a recuperação após erro e os estados vazios. Testes adicionais validam o arquivo de exemplo, IDs únicos e formatação. `typecheck` cobre aplicação, testes e configuração do Vite. O build repete a checagem e gera `dist/`; `preview` serve esse resultado via HTTP. Abrir o HTML com `file://` não é suportado.
 
-#### Clone o repositório do GitHub em sua máquina:
+## Arquitetura e decisões
 
-1. Clone este repositório do GitHub em sua máquina:
+- `src/main.tsx` inicia o React 18 em Strict Mode. `App.tsx` coordena carregamento, falha, nova tentativa, consulta e resultados. O `AbortController` cancela solicitações obsoletas.
+- `public/employees.json` é servido na mesma origem. `src/utils/users.ts` recebe dados desconhecidos, verifica campos e IDs e centraliza a filtragem. Não há requisição a cada tecla nem estado duplicado para a lista filtrada.
+- `Header`, `SearchInput` e `UserTable` preservam a divisão original. Uma única tabela com CSS Modules substitui a troca de árvores por largura de janela. Cada linha controla a própria expansão, com uma única ação por clique.
+- Datas de admissão são datas civis ISO (`AAAA-MM-DD`), sem deslocamento de fuso. Telefones usam `55` + DDD + nove dígitos. Formatadores puros dispensam uma biblioteca de datas.
+- Vite 7, TypeScript 5.9 e ESLint com configuração plana. npm é o único gerenciador; o lockfile registra a resolução. `.npmrc` desabilita scripts de instalação e exige a resolução estrita de dependências pares. O lockfile foi validado com `npm ci --strict-peer-deps` e `npm ls --all`. Para consultar alertas do registro, execute separadamente `npm audit --omit=dev` e `npm audit` com acesso à rede.
 
-    ```sh
-    git clone https://github.com/RamonaS2/be-project.git
-    ```
+## CI e publicação propostas
 
-2. Entre na pasta do projeto:
+`.github/workflows/ci.yml` propõe lint, testes e build em pull requests ou por disparo manual, sem etapa de deploy. `vercel.json` propõe o preset Vite, instalação sem scripts e saída estática `dist`. Servir na raiz do domínio, incluindo `/employees.json`. Não há segredos ou variáveis a cadastrar. Configurações locais não representam uma publicação ativa.
 
-    ```sh
-    cd be-project
-    ```
+## Limitações
 
-3. Instale as dependências:
-
-    ```sh
-    npm install
-    ```
-
-4. Execute o projeto:
-
-    ```sh
-    npm run dev
-    ```
-
----
-
-
+Demonstração de leitura, sem persistência, autenticação ou paginação. O filtro linear atende à amostra; uma base grande exigiria avaliar paginação e busca no servidor. Todos os dados em `public` são públicos: nunca coloque informações pessoais reais ali. A versão candidata foi exercitada em Chromium isolado nas larguras de 320, 375, 768, 1024, 1280 e 1440 px, com teclado, ampliação simulada e axe-core. Essa avaliação não certifica conformidade WCAG nem substitui testes com leitores de tela e dispositivos físicos. Conferir o carregamento do JSON e os cabeçalhos na hospedagem após publicação autorizada.
