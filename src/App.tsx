@@ -1,61 +1,62 @@
-import React, { useState, useEffect } from 'react';
-import styles from './App.module.css';
-import UserTable from './components/UserTable';
-import { Header } from '../src/components/Header';
-import MobileUserTable from './components/MobileUserTable';
-import useWindowDimensions from './hooks/useWindowDimensions';
-import { User } from './types/User';
+import { useState, useEffect } from 'react'
+import styles from './App.module.css'
+import UserTable from './components/UserTable'
+import SearchInput from './components/SearchInput'
+import { Header } from './components/Header'
+import type { User } from './types/User'
+import { filterUsers, parseUsers } from './utils/users'
 
-const App: React.FC = () => {
-  const { width } = useWindowDimensions();
-  const [users, setUsers] = useState<User[]>([]);
-  const [searchTerm, setSearchTerm] = useState<string>('');
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
+type Directory = { status: 'loading' | 'error' } | { status: 'ready'; users: User[] }
+
+export default function App() {
+  const [directory, setDirectory] = useState<Directory>({ status: 'loading' })
+  const [searchTerm, setSearchTerm] = useState('')
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
-    const fetchData = async () => {
+    const controller = new AbortController()
+    async function fetchData() {
       try {
-        const response = await fetch('http://localhost:3000/employees');
-        if (!response.ok) {
-          throw new Error('Network response was not ok');
-        }
-        const data = await response.json();
-        setUsers(data);
-      } catch (error) {
-        setError('Erro ao buscar dados.');
-        console.error('Erro ao buscar dados:', error);
-      } finally {
-        setLoading(false);
+        const response = await fetch('/employees.json', { signal: controller.signal })
+        if (!response.ok) throw new Error('Falha na resposta')
+        const users = parseUsers(await response.json())
+        if (!controller.signal.aborted) setDirectory({ status: 'ready', users })
+      } catch {
+        if (!controller.signal.aborted) setDirectory({ status: 'error' })
       }
-    };
+    }
+    void fetchData()
+    return () => controller.abort()
+  }, [attempt])
 
-    fetchData();
-  }, []);
-
-  const handleSearch = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchTerm(event.target.value);
-  };
-
-  if (loading) {
-    return <p>Carregando...</p>;
+  const users = directory.status === 'ready' ? directory.users : []
+  const results = filterUsers(users, searchTerm)
+  function retry() {
+    setDirectory({ status: 'loading' })
+    setAttempt(value => value + 1)
   }
-
-  if (error) {
-    return <p>{error}</p>;
-  }
-
   return (
-    <div className={styles.container}>
+    <>
       <Header />
-      <h4 className={styles.title}>Funcionários</h4>
-      {width > 375 ? (
-        <UserTable users={users} searchTerm={searchTerm} handleSearch={handleSearch} />
-      ) : (
-        <MobileUserTable users={users} searchTerm={searchTerm} handleSearch={handleSearch} />
-      )}
-    </div>
-  );
-};
-
-export default App;
+      <main className={styles.container}>
+        <div className={styles.toolbar}>
+          <h1>Funcionários</h1>
+          {users.length > 0 && <SearchInput focusAfterRetry={attempt > 0} searchTerm={searchTerm} onSearch={setSearchTerm} />}
+        </div>
+        {directory.status === 'loading' && <p role="status">Carregando funcionários…</p>}
+        {directory.status === 'error' && <div role="alert">
+          <p>Não foi possível carregar os funcionários.</p>
+          <button onClick={retry}>Tentar novamente</button>
+        </div>}
+        {directory.status === 'ready' && <>
+          <p role="status" className={styles.status}>
+            {!users.length ? 'Nenhum funcionário cadastrado.' : !results.length ?
+              'Nenhum resultado. Altere ou limpe a pesquisa.' : `${results.length} de ${users.length} funcionários`}
+          </p>
+          {results.length > 0 && <UserTable users={results} />}
+        </>}
+        <footer>Desafio técnico Bemobile · Demonstração com dados fictícios</footer>
+      </main>
+    </>
+  )
+}

@@ -1,11 +1,2 @@
-.header {
-  width: 1024px;
-  height: 60px; 
-  top: auto;
-  left: auto;  
-  background: rgb(255, 255, 255, 1);
-  box-shadow: 0px 2px 8px 0px rgba(0, 0, 0, 0.2);
-  display: flex;
-  align-items: center; 
-};
-
+.header { display: flex; align-items: center; background: white; box-shadow: 0 2px 8px #15123d14; min-height: 4.5rem; padding-inline: max(4%, (100% - 72rem)/2); }
+.header img { height: 2.5rem; width: auto; max-width: 100%; }

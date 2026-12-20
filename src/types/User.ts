@@ -1,8 +1,7 @@
 export interface User {
-  id: string;
-  name: string;
-  job: string;
-  admission_date: string;
-  phone: string;
-  image: string;
+  readonly id: string
+  readonly name: string
+  readonly job: string
+  readonly admission_date: string
+  readonly phone: string
 }

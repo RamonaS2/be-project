@@ -1,146 +1,24 @@
-  table {
-    width: 960px;
-    height: 499px;
-    top: 220px;
-    left: 32px;
-    margin-left: 32px;
-    border-collapse: collapse; /* Certificar que as bordas colapsem */
-    font-family: 'Roboto';
-  }
-  
-  thead {
-    background: linear-gradient(180deg, #5A84C0 0%, #594ED2 100%);
-    color: white;
-    width: 961px;
-    height: 47px;
-    top: 172px;
-    left: 32px;
-    padding: 14px 32px;
-    gap: 125px;
-    border-radius: 8px;
-    opacity: 0px;
-    box-shadow: 0px 1px 2px 0px rgba(0, 0, 0, 0.2);
-  }
-
-  thead th {
-    border: none; /* Remover bordas */
-    background: linear-gradient(180deg, #5A84D2 0%, #594ED2 100%);
-    color: linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.6) 100%);
-  }
-
-  thead th:first-child {
-    border-top-left-radius: 8px;
-  }
-
-  thead th:last-child {
-    border-top-right-radius: 8px;
-  }
-
-  th, td {
-    width: 960px;
-    height: 49px;
-    font-family: 'Roboto';
-    font-size: 16px;
-    font-weight: 400;
-    box-shadow: 0px 1px 2px 0px rgba(0, 0, 0, 0.2);
-    padding: 8px; 
-  }
-  
-  .employeesimg {
-    width: 34px;
-    height: 34px;
-    top: 8px;
-    left: 32px;
-    margin-left: 65px;
-    gap: 0px;
-    opacity: 0px;
-    border-radius: 50%;
-  }
-
-  .foto {
-    width: 41px;
-    height: 19px;
-    gap: 0px;
-    opacity: 0px;
-    font-family: Roboto;
-    font-size: 16px;
-    font-weight: 500;
-    line-height: 18.75px;
-    text-align: center
-  }
-
-  .nome {
-    width: 46px;
-    height: 19px;
-    left: 122px;
-    gap: 0px;
-    opacity: 0px;
-    font-family: Roboto;
-    font-size: 16px;
-    font-weight: 500;
-    line-height: 18.75px;
-    text-align: left;
-  }
-
-  .cargo {
-    width: 54px;
-    height: 19px;
-    left: 352px;
-    gap: 0px;
-    opacity: 0px;
-    font-family: Roboto;
-    font-size: 16px;
-    font-weight: 500;
-    line-height: 18.75px;
-    text-align: left;
-  }
-
-  .data {
-    width: 148px;
-    height: 19px;
-    left: 539px;
-    gap: 0px;
-    opacity: 0px;  
-    font-family: Roboto;
-    font-size: 16px;
-    font-weight: 500;
-    line-height: 18.75px;
-    text-align: left; 
-  }
-
-  .telefone {
-    width: 77px;
-    height: 19px;
-    left: 755px;
-    gap: 0px;
-    opacity: 0px;
-    font-family: Roboto;
-    font-size: 16px;
-    font-weight: 500;
-    line-height: 18.75px;
-    text-align: left;
-  }
-  
-  tbody tr {
-    background: rgba(255, 255, 255, 1);
-    box-shadow: 0px 1px 2px 0px rgba(0, 0, 0, 0.2);
-    font-family: Roboto;
-    font-size: 16px;
-    font-weight: 400;
-    line-height: 18.75px;
-  }
-  
-  tbody tr:hover {
-    background: rgba(240, 240, 240, 1);
-  }
-
-@media (max-width: 375px) {
-  .table {
-    display: none;
-  }
-
-  tr, td {
-    width: 960px;
-  }
-  
+.table {
+  width: 100%; border-spacing: 0; border-radius: 1rem; overflow: hidden;
+  background: white; box-shadow: 0 4px 24px #15123d0c;
+  text-align: left; font-variant-numeric: tabular-nums;
+}
+.table thead { background: linear-gradient(110deg, #395e9f, #5044c1); color: white; }
+.table thead th { font-size: .8rem; letter-spacing: .055em; text-transform: uppercase; }
+.table th, .table td { padding: 1rem; overflow-wrap: anywhere; }
+.table tbody th { font-weight: 600; }
+.table tbody tr + tr > * { border-top: 1px solid #e5e8f2; }
+.table tbody tr:hover { background: #f7f8ff; }
+.identity { display: flex; align-items: center; gap: .85rem; }
+.avatar { display: grid; place-items: center; flex: 0 0 2.75rem; height: 2.75rem; border-radius: 50%; background: #edeaff; color: #44379e; font-size: .875rem; }
+.table tr:nth-child(even) .avatar { background: #e1f4f5; color: #14585e; }
+.label, .toggle { display: none; }
+@media (max-width: 56rem) {
+  .table, .table tbody, .table tr, .table tbody th { display: block; }
+  .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .table td { display: none; }
+  .table .open td { display: flex; justify-content: space-between; align-items: baseline; text-align: right; flex-wrap: wrap; gap: .5rem; padding-block: .8rem; border-top: 1px solid #e5e8f2; }
+  .label { display: inline; color: #505971; font-size: .9rem; text-align: left; }
+  .toggle { display: block; flex: 0 0 44px; margin-left: auto; padding: 0; font-size: 1.3rem; }
+  .table tbody .open th { background: #f5f4ff; }
 }

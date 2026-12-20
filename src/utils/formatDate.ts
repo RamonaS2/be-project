@@ -1,14 +1,7 @@
-import { format } from 'date-fns';
-
+// Civil dates: never convert to the browser's local time zone.
 export const formatDate = (date: string): string => {
-  try {
-    const parsedDate = new Date(date);
-    if (isNaN(parsedDate.getTime())) {
-      throw new Error('Data inválida');
-    }
-    return format(parsedDate, 'dd/MM/yyyy');
-  } catch (error) {
-    console.error('Erro ao formatar data:', error);
-    return 'Data inválida';
-  }
-};
+  const parsed = new Date(date)
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(parsed.getTime()) ||
+      parsed.toISOString().slice(0, 10) !== date) return 'Data inválida'
+  return date.split('-').reverse().join('/')
+}

@@ -1,24 +1,22 @@
-import React from 'react';
-import styles from '../styles/Searchinput.module.css';
+import { useRef } from 'react'
+import styles from '../styles/Searchinput.module.css'
 import iconeBusca from '../assets/iconeBusca.svg'
 
 interface SearchInputProps {
-  searchTerm: string;
-  handleSearch: (event: React.ChangeEvent<HTMLInputElement>) => void;
+  focusAfterRetry: boolean
+  searchTerm: string
+  onSearch: (value: string) => void
 }
 
-const SearchInput: React.FC<SearchInputProps> = ({ searchTerm, handleSearch }) => {
+export default function SearchInput({ searchTerm, onSearch, focusAfterRetry }: SearchInputProps) {
+  const input = useRef<HTMLInputElement>(null)
   return (
-    <div className={styles.searchInput}>
-      <input
-        type="text"
-        placeholder="Pesquisar"
-        value={searchTerm}
-        onChange={handleSearch}
-      />
-      <img src={iconeBusca} alt='icone de buscar'/>
+    <div className={styles.searchInput} role="search">
+      <img src={iconeBusca} alt="" />
+      <input autoFocus={focusAfterRetry} ref={input} type="search" aria-label="Pesquisar por nome, cargo ou telefone"
+        placeholder="Nome, cargo ou telefone" value={searchTerm}
+        onChange={event => onSearch(event.target.value)} />
+      {searchTerm && <button onClick={() => { onSearch(''); input.current?.focus() }}>Limpar</button>}
     </div>
-  );
-};
-
-export default SearchInput;
+  )
+}
