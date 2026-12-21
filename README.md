@@ -1,5 +1,7 @@
 # Be Project · Diretório de funcionários
 
+[Abrir a demonstração na Vercel](https://be-project-main.vercel.app/)
+
 Uma tela para encontrar pessoas por nome, cargo ou telefone, feita com React e TypeScript. Em telas pequenas, expanda a linha de uma pessoa para consultar cargo, admissão e contato. A demonstração funciona sem servidor de API separado.
 
 ## Origem e créditos
@@ -59,9 +61,9 @@ Vitest, jsdom e Testing Library exercitam a pesquisa, a expansão, a limpeza, o 
 - Datas de admissão são datas civis ISO (`AAAA-MM-DD`), sem deslocamento de fuso. Telefones usam `55` + DDD + nove dígitos. Formatadores puros dispensam uma biblioteca de datas.
 - Vite 7, TypeScript 5.9 e ESLint com configuração plana. npm é o único gerenciador; o lockfile registra a resolução. `.npmrc` desabilita scripts de instalação e exige a resolução estrita de dependências pares. O lockfile foi validado com `npm ci --strict-peer-deps` e `npm ls --all`. Para consultar alertas do registro, execute separadamente `npm audit --omit=dev` e `npm audit` com acesso à rede.
 
-## CI e publicação propostas
+## CI e publicação
 
-`.github/workflows/ci.yml` propõe lint, testes e build em pull requests ou por disparo manual, sem etapa de deploy. `vercel.json` propõe o preset Vite, instalação sem scripts e saída estática `dist`. Servir na raiz do domínio, incluindo `/employees.json`. Não há segredos ou variáveis a cadastrar. Configurações locais não representam uma publicação ativa.
+O GitHub Actions executa lint, testes e build em pull requests ou por disparo manual. A publicação da demonstração é feita separadamente pela Vercel. O arquivo `vercel.json` define o preset Vite, a instalação sem scripts e a saída estática `dist`. A aplicação usa a raiz do domínio e carrega `/employees.json` sem exigir credenciais.
 
 ## Limitações
 
